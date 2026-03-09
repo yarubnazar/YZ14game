@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html id="html-root" lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Couple Secrets - Pro Sound</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&family=Montserrat:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #030308; --accent: #c5a059; --gold: #ffd700; --glass: rgba(255, 255, 255, 0.04); --card-dark: #0a0a0f; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; background: var(--bg); color: #fff; min-height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+        #star-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; background: radial-gradient(circle at center, #0f0c29 0%, #030308 100%); }
+        .star { position: absolute; background: #fff; border-radius: 50%; opacity: 0.3; animation: blink var(--d) infinite; }
+        @keyframes blink { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.7; } }
+        .screen { display: none; text-align: center; width: 90%; max-width: 450px; animation: fadeIn 0.5s ease-out; z-index: 10; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+        .glass-box { background: var(--glass); backdrop-filter: blur(25px); border: 1px solid rgba(255,255,255,0.08); padding: 40px 25px; border-radius: 40px; box-shadow: 0 20px 50px rgba(0,0,0,0.6); }
+        .lamp-container { width: 100px; height: 130px; margin: 0 auto 15px; transition: 1.5s; }
+        .lamp-container.off { opacity: 0.2; filter: grayscale(1); }
+        .btn { background: linear-gradient(45deg, var(--accent), var(--gold)); color: #000; border: none; padding: 16px; border-radius: 50px; font-weight: bold; font-size: 1rem; cursor: pointer; margin: 15px 0; width: 100%; transition: 0.3s; }
+        .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 20px; }
+        .cell { aspect-ratio: 1/1; background: var(--glass); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; display: flex; justify-content: center; align-items: center; font-size: 1.1rem; color: var(--accent); cursor: pointer; transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .cell:active { transform: scale(1.4); background: var(--accent); color: #000; }
+        .cell.used { opacity: 0.05; pointer-events: none; transform: scale(0.8); }
+        #overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); display: none; justify-content: center; align-items: center; z-index: 1000; }
+        .card { background: var(--card-dark); border: 1px solid rgba(197, 160, 89, 0.2); color: #fff; padding: 45px 25px; border-radius: 35px; text-align: center; width: 85%; max-width: 400px; animation: popCard 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes popCard { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        #timer { font-family: 'Montserrat', sans-serif; font-size: 4.5rem; color: var(--gold); margin: 10px 0; }
+        .dev { margin-top: 30px; font-size: 0.7rem; opacity: 0.3; letter-spacing: 2px; }
+        @media (max-width: 500px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+    </style>
+</head>
+<body>
+
+    <div id="star-container"></div>
+
+    <div id="lang-screen" class="screen active">
+        <div class="glass-box">
+            <h2>اختر اللغة<br>CHOOSE LANGUAGE</h2>
+            <button class="btn" onclick="setLang('ar')">العربية</button>
+            <button class="btn" onclick="setLang('en')">ENGLISH</button>
+            <div class="dev">BY YAAREB NAZAR</div>
+        </div>
+    </div>
+
+    <div id="mood-screen" class="screen">
+        <div class="glass-box">
+            <h2 id="mood-title"></h2>
+            <div id="lamp-svg" class="lamp-container">
+                <svg viewBox="0 0 100 120">
+                    <path d="M50 10 L50 30" stroke="#444" stroke-width="2"/>
+                    <rect x="42" y="30" width="16" height="12" fill="#333" rx="2"/>
+                    <circle cx="50" cy="75" r="30" fill="rgba(255,215,0,0.15)" stroke="#ffd700" stroke-width="1.5"/>
+                    <path id="filament" d="M45 80 L50 65 L55 80" fill="none" stroke="#ffd700" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <p id="mood-text"></p>
+            <button class="btn" onclick="next('setup-screen')">التالي</button>
+        </div>
+    </div>
+
+    <div id="setup-screen" class="screen">
+        <div class="glass-box">
+            <h2 id="setup-title"></h2>
+            <input type="text" id="p1" style="width:100%; padding:15px; margin:10px 0; border-radius:12px; border:1px solid var(--accent); background:#000; color:#fff; text-align:center;">
+            <input type="text" id="p2" style="width:100%; padding:15px; margin:10px 0; border-radius:12px; border:1px solid var(--accent); background:#000; color:#fff; text-align:center;">
+            <button class="btn" onclick="startGame()" id="start-btn"></button>
+        </div>
+    </div>
+
+    <div id="game-screen" class="screen">
+        <h2 id="turn-txt" style="color: var(--gold);"></h2>
+        <div class="grid" id="grid"></div>
+        <div class="dev">BY YAAREB NAZAR</div>
+    </div>
+
+    <div id="overlay">
+        <div class="card">
+            <div id="pop-txt" style="line-height: 1.6;"></div>
+            <div id="timer">15</div>
+            <button class="btn" id="close-btn" onclick="hidePop()" style="background:none; border:1px solid var(--accent); color:var(--accent);"></button>
+        </div>
+    </div>
+
+    <script>
+        // نظام النجوم
+        const container = document.getElementById('star-container');
+        for(let i=0; i<100; i++) {
+            const s = document.createElement('div');
+            s.className = 'star';
+            s.style.width = s.style.height = Math.random()*2.5+'px';
+            s.style.left = Math.random()*100+'%';
+            s.style.top = Math.random()*100+'%';
+            s.style.setProperty('--d', (Math.random()*4+2)+'s');
+            container.appendChild(s);
+        }
+
+        // محرك الصوت المطور (عالي الوضوح)
+        let audioCtx;
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSound(freq, duration, volume = 0.3) {
+            if(!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        let curLang = 'ar';
+        const myTasks = [
+            { t: "عانقني مدة 15ث", s: true },
+            { t: "قبلني بين ساقيي", s: false },
+            { t: "قبلني في فمي 15ث", s: true },
+            { t: "سؤال :شيء ممنوع تحب تجربه ؟", s: false },
+            { t: "ارقص معي على اغنية انت تختارها", s: false },
+            { t: "اعمل لي مساج", s: false },
+            { t: "عانقني مدة 15 ثاني", s: true },
+            { t: "ضع يدك على اي مكان في جسدي", s: false },
+            { t: "قلد شخصية من فلم او مسلسل", s: false },
+            { t: "اجعلني اشرب الماء من فمك", s: false },
+            { t: "قبلة على فخذي", s: false },
+            { t: "قبل صدري مدة 15 ث", s: true },
+            { t: "احضني من الخلف", s: false },
+            { t: "بعد اللعبة سوف تهديني شيء احمر ( لاحقًا )", s: false },
+            { t: "بعد اللعبة سوف تهديني شيء اصفر ( لاحقًا )", s: false },
+            { t: "بعد اللعبة سوف تهديني شيء اخضر ( لاحقًا )", s: false },
+            { t: "قبلني في اذني", s: false },
+            { t: "اخبرني سر كبير من اسرارك", s: false },
+            { t: "اخبرني عن شيء يخيفك", s: false },
+            { t: "اخبرني ثلاث اشياء تعرف انني احبها", s: false },
+            { t: "اخبرني ثلاث اشياء تعرف انني اكرهها", s: false },
+            { t: "شخص تود ان تلكمه في الوجه", s: false },
+            { t: "اشم رقبتك مدة 15 ثانية", s: true },
+            { t: "اقبل خدك", s: false },
+            { t: "لننظر في عيون بعضنا مدة 15ث", s: true },
+            { t: "نتبادل القبل وانا فوقك مدة 15 ث", s: true },
+            { t: "المس اي جزء مني انت تحب", s: false }
+        ];
+
+        let availableTasks = [];
+
+        function setLang(l) {
+            initAudio(); // تفعيل الصوت عند أول ضغطة
+            curLang = l;
+            const d = {
+                ar: { mT: "تهيئة الأجواء", mD: "أطفئا الأنوار.. كونا قريبين جداً. الأجواء الآن لكما.", sT: "من سيلعب؟", p1: "اسم الزوج", p2: "اسم الزوجة", btn: "بدء اللعب", turn: "دور: ", done: "تم التنفيذ" },
+                en: { mT: "Set the Mood", mD: "Lights off.. get cozy. The night is yours.", sT: "Players", p1: "Husband", p2: "Wife", btn: "Start Game", turn: "Turn: ", done: "Done" }
+            }[l];
+            document.getElementById('mood-title').innerText = d.mT;
+            document.getElementById('mood-text').innerText = d.mD;
+            document.getElementById('setup-title').innerText = d.sT;
+            document.getElementById('p1').placeholder = d.p1;
+            document.getElementById('p2').placeholder = d.p2;
+            document.getElementById('start-btn').innerText = d.btn;
+            document.getElementById('close-btn').innerText = d.done;
+            availableTasks = [...myTasks];
+            next('mood-screen');
+            setTimeout(() => {
+                document.getElementById('lamp-svg').classList.add('off');
+                document.getElementById('filament').style.stroke = "#333";
+            }, 2000);
+        }
+
+        function next(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        let players = [], currentIdx = 0, clock;
+
+        function startGame() {
+            const n1 = document.getElementById('p1').value, n2 = document.getElementById('p2').value;
+            if(!n1 || !n2) return;
+            players = [n1, n2];
+            next('game-screen');
+            updateTurn();
+            renderGrid();
+        }
+
+        function updateTurn() {
+            document.getElementById('turn-txt').innerText = (curLang==='ar'?'دور: ':'Turn: ') + players[currentIdx];
+        }
+
+        function renderGrid() {
+            const g = document.getElementById('grid');
+            g.innerHTML = "";
+            for(let i=1; i<=myTasks.length; i++) {
+                const c = document.createElement('div');
+                c.className = 'cell'; c.innerText = i;
+                c.onclick = () => { if(!c.classList.contains('used')) handlePick(c); };
+                g.appendChild(c);
+            }
+        }
+
+        function handlePick(el) {
+            if(availableTasks.length === 0) return;
+            const idx = Math.floor(Math.random()*availableTasks.length);
+            const task = availableTasks.splice(idx, 1)[0];
+            el.classList.add('used');
+            playSound(500, 0.2, 0.4); // صوت الضغطة
+            showPop(task);
+        }
+
+        function showPop(task) {
+            const over = document.getElementById('overlay'), txt = document.getElementById('pop-txt'), tmr = document.getElementById('timer'), btn = document.getElementById('close-btn');
+            txt.innerText = task.t;
+            over.style.display = 'flex';
+            if(task.s) {
+                tmr.style.display = 'block'; btn.style.display = 'none';
+                let s = 15; tmr.innerText = s;
+                clearInterval(clock);
+                clock = setInterval(() => {
+                    s--; tmr.innerText = s;
+                    if(s > 0) playSound(800, 0.05, 0.2); // تكة العداد
+                    if(s <= 0) { 
+                        clearInterval(clock); 
+                        playSound(300, 1, 0.5); // رنة النهاية (عالية)
+                        setTimeout(hidePop, 1200); 
+                    }
+                }, 1000);
+            } else { tmr.style.display = 'none'; btn.style.display = 'block'; }
+        }
+
+        function hidePop() {
+            document.getElementById('overlay').style.display = 'none';
+            currentIdx = (currentIdx + 1) % 2;
+            updateTurn();
+        }
+    </script>
+</body>
+</html>
